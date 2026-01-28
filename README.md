@@ -79,6 +79,7 @@ komootgpx.py [options]
         --start-date=YYYY-MM-DD            Filter tours on or after specified date (optional)
         --end-date=YYYY-MM-DD              Filter tours on or before specified date (optional)
         --sport=type                       Sport type to filter (e.g. "hike")
+        --match-name=pattern               Filter by name wildcard (e.g. "Ride*") (Case Sensitive)
         --private-only                     Include only private tours
         --public-only                      Include only public tours
 

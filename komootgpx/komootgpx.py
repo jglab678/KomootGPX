@@ -11,6 +11,7 @@ from .gpxcompiler import *
 from .utils import *
 
 import argparse
+import fnmatch
 
 init()
 interactive_info_shown = False
@@ -40,6 +41,7 @@ def usage():
     print('\t{:<34s} {:<10s}'.format('--start-date=YYYY-MM-DD', 'Filter tours on or after specified date (optional)'))
     print('\t{:<34s} {:<10s}'.format('--end-date=YYYY-MM-DD', 'Filter tours on or before specified date (optional)'))
     print('\t{:<34s} {:<10s}'.format('--sport=type', 'Sport type to filter (e.g. "hike")'))
+    print('\t{:<34s} {:<10s}'.format('--match-name=pattern', 'Filter by name wildcard (e.g. "Ride*")'))
     print('\t{:<34s} {:<10s}'.format('--private-only', 'Include only private tours'))
     print('\t{:<34s} {:<10s}'.format('--public-only', 'Include only public tours'))
 
@@ -120,6 +122,18 @@ def sport_filter(tours, sport):
             filtered_tours[tour_id] = tour
 
     print(f"Filtered to {len(filtered_tours)} tours (sport: {sport})")
+    return filtered_tours
+
+def name_filter(tours, pattern):
+    if not pattern:
+        return tours
+
+    filtered_tours = {}
+    for tour_id, tour in tours.items():
+        if fnmatch.fnmatch(tour['name'], pattern):
+            filtered_tours[tour_id] = tour
+
+    print(f"Filtered to {len(filtered_tours)} tours (name matching: '{pattern}')")
     return filtered_tours
 
 def list_tours(tours, start_date, end_date):
@@ -293,6 +307,7 @@ def main(args):
 
         if print_tours:
             tours = api.fetch_tours(tour_type=tour_type, silent=True)
+            tours = name_filter(tours, args.match_name)
             list_tours(tours, start_date, end_date)
             sys.exit(0)
 
@@ -301,6 +316,7 @@ def main(args):
         tours = date_filter(tours, start_date, end_date)
         tours = private_public_filter(tours, args.private_only, args.public_only)
         tours = sport_filter(tours, args.sport)
+        tours = name_filter(tours, args.match_name)
 
     #
     if tour_selection is None:
@@ -367,6 +383,7 @@ def parse_args():
     parser.add_argument("--start-date", type=str, help="Filter tours on or after this date (YYYY-MM-DD)")
     parser.add_argument("--end-date", type=str, help="Filter tours on or before this date (YYYY-MM-DD)")
     parser.add_argument("--sport", type=str, help="Sport type to filter (e.g., 'hike')")
+    parser.add_argument("--match-name", type=str, help="Filter tours by name (supports wildcards, e.g. 'Tour*')")
     parser.add_argument("--private-only", action="store_true", help="Include only private tours")
     parser.add_argument("--public-only", action="store_true", help="Include only public tours")
     parser.add_argument("-o", "--output", type=str, default=os.getcwd(), help="Output directory")
